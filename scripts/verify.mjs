@@ -101,7 +101,7 @@ try {
       })()`);
       assert.equal(structure.overflow, false, `Overflow em ${width}px`); assert(structure.unique && structure.anchors);
       assert.equal(structure.projects, 5); assert.equal(structure.h1, 1); assert.equal(structure.year, String(new Date().getFullYear()));
-      assert.equal(new URL(structure.contact).pathname, '/5563991162918');
+      assert.equal(new URL(structure.contact).pathname, '/556392084428');
       await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
       await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
       assert.equal(await evaluate(`document.activeElement.classList.contains('pular-conteudo')`), true, 'Atalho de teclado');
@@ -139,7 +139,7 @@ try {
       await call('Emulation.setDeviceMetricsOverride', { width, height: 960, deviceScaleFactor: 1, mobile: false });
       await load();
       assert.equal(await evaluate(`getComputedStyle(document.querySelector('.navegacao')).visibility`), 'visible');
-      assert(await evaluate(`document.querySelector('#btn-orcamento').href.startsWith('https://wa.me/5563991162918')`));
+      assert(await evaluate(`document.querySelector('#btn-orcamento').href.startsWith('https://wa.me/556392084428')`));
       assert.equal(await evaluate(`document.querySelectorAll('.pendente').length`), 0);
       assert.equal(await evaluate(`document.documentElement.scrollWidth > innerWidth`), false);
       console.log(`PASS sem JavaScript ${width}px: navegacao, conteudo e WhatsApp`);

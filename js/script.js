@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const root = document.documentElement;
   const header = document.querySelector(".cabecalho");
   const menuButton = document.querySelector(".menu-toggle");
@@ -195,10 +195,6 @@
             },
             events: {
               onReady: (event) => {
-                event.target.getIframe().setAttribute(
-                  "sandbox",
-                  "allow-scripts allow-same-origin allow-presentation",
-                );
                 event.target.playVideo();
               },
               onError: () => {
