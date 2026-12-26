@@ -117,4 +117,110 @@
       });
     }
   }
+
+  // Player do YouTube: reprodução dentro do modal e tratamento de vídeos sem incorporação.
+  const videoModal = document.getElementById("video-modal");
+  const videoPlayerContainer = document.getElementById("video-player-container");
+  const videoNotice = document.getElementById("video-aviso");
+  const videoTitle = document.getElementById("video-modal-titulo");
+  const closeVideo = videoModal?.querySelector(".video-modal-fechar");
+  let lastVideoTrigger = null;
+  let youtubePlayer = null;
+  let youtubeApiPromise = null;
+  let activeVideoId = null;
+
+  const loadYouTubeApi = () => {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (youtubeApiPromise) return youtubeApiPromise;
+
+    youtubeApiPromise = new Promise((resolve, reject) => {
+      const previousCallback = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof previousCallback === "function") previousCallback();
+        resolve(window.YT);
+      };
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      script.onerror = () => reject(new Error("Não foi possível carregar o player."));
+      document.head.appendChild(script);
+    });
+    return youtubeApiPromise;
+  };
+
+  const resetVideoPlayer = () => {
+    if (youtubePlayer) {
+      youtubePlayer.destroy();
+      youtubePlayer = null;
+    }
+    videoPlayerContainer.innerHTML = '<div id="video-player" class="video-player"></div>';
+    videoPlayerContainer.hidden = false;
+    videoNotice.hidden = true;
+  };
+
+  const hideVideo = () => {
+    if (!videoModal || !videoPlayerContainer) return;
+    activeVideoId = null;
+    resetVideoPlayer();
+    videoModal.classList.remove("aberto");
+    videoModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("video-aberto");
+    lastVideoTrigger?.focus();
+  };
+
+  document.querySelectorAll("[data-video]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      if (!videoModal || !videoPlayerContainer) return;
+      lastVideoTrigger = trigger;
+      const id = trigger.dataset.video;
+      activeVideoId = id;
+      resetVideoPlayer();
+      videoTitle.textContent = trigger.dataset.title || "Reproduzindo filme";
+      videoModal.classList.add("aberto");
+      videoModal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("video-aberto");
+      closeVideo?.focus();
+
+      loadYouTubeApi()
+        .then((YT) => {
+          if (activeVideoId !== id || !videoModal.classList.contains("aberto")) return;
+          youtubePlayer = new YT.Player("video-player", {
+            videoId: id,
+            playerVars: {
+              autoplay: 1,
+              playsinline: 1,
+              rel: 0,
+              modestbranding: 1,
+              iv_load_policy: 3,
+            },
+            events: {
+              onReady: (event) => {
+                event.target.getIframe().setAttribute(
+                  "sandbox",
+                  "allow-scripts allow-same-origin allow-presentation",
+                );
+                event.target.playVideo();
+              },
+              onError: () => {
+                videoPlayerContainer.hidden = true;
+                videoNotice.hidden = false;
+              },
+            },
+          });
+        })
+        .catch(() => {
+          if (activeVideoId !== id) return;
+          videoPlayerContainer.hidden = true;
+          videoNotice.hidden = false;
+        });
+    });
+  });
+
+  closeVideo?.addEventListener("click", hideVideo);
+  videoModal?.addEventListener("click", (event) => {
+    if (event.target === videoModal) hideVideo();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && videoModal?.classList.contains("aberto")) hideVideo();
+  });
 })();
